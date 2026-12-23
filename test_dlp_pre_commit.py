@@ -1,3 +1,4 @@
+import codecs
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -62,3 +63,13 @@ class OfflineScanTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(["--fail-on=HIGH", "--", str(path)]), 0)
             self.assertEqual(output.getvalue(), "")
+
+    def test_utf16_boms_do_not_hide_secrets(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp, "utf16.txt")
+            for bom, encoding in ((codecs.BOM_UTF16_LE, "utf-16-le"), (codecs.BOM_UTF16_BE, "utf-16-be")):
+                path.write_bytes(bom + 'password = "DemoPass!"'.encode(encoding))
+                with self.subTest(encoding=encoding), redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(["--fail-on=HIGH", "--", str(path)]), 1)
+                    self.assertIn("HIGH Hardcoded Password", output.getvalue())
+                    self.assertNotIn("DemoPass!", output.getvalue())

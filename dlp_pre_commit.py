@@ -1,4 +1,5 @@
 import argparse
+import codecs
 import re
 import sys
 from pathlib import Path
@@ -21,12 +22,14 @@ def main(argv=None):
     read_error = False
     for path in args.files:
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            data = path.read_bytes()
         except OSError as exc:
             print(f"{str(path)!r}: could not read file: {exc.strerror}", file=sys.stderr)
             read_error = True
             continue
 
+        encoding = "utf-16" if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)) else "utf-8"
+        text = data.decode(encoding, errors="replace")
         result = scan(text, secrets_only=True)
         findings = result.critical + result.high if args.fail_on == "HIGH" else result.critical
         for finding in findings:
