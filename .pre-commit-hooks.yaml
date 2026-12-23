@@ -1,10 +1,9 @@
 - id: dlp-scan-secrets-only
   name: Spidercob DLP — secrets scan
   description: Blocks commits containing API keys, credentials, and 40+ other secret patterns. Runs fully offline.
-  language: node
-  additional_dependencies: ['spidercob-dlp@1.0.0']
-  entry: spidercob-dlp
-  args: ['--secrets-only', '--fail-on=HIGH', '--quiet']
+  language: python
+  entry: dlp-scan-offline
+  args: ['--fail-on=HIGH', '--']
   types: [text]
   pass_filenames: true
   require_serial: false
@@ -23,10 +22,9 @@
 - id: dlp-scan-critical-only
   name: Spidercob DLP — critical only
   description: Only blocks commits with CRITICAL severity findings (keys, passwords, tokens).
-  language: node
-  additional_dependencies: ['spidercob-dlp@1.0.0']
-  entry: spidercob-dlp
-  args: ['--secrets-only', '--fail-on=CRITICAL', '--quiet']
+  language: python
+  entry: dlp-scan-offline
+  args: ['--fail-on=CRITICAL', '--']
   types: [text]
   pass_filenames: true
   require_serial: false

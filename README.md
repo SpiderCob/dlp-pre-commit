@@ -2,7 +2,7 @@
 
 Pre-commit hooks for [Spidercob DLP](https://spidercob.com) — block commits that contain API keys, passwords, AWS credentials, and 40+ other secret and PII patterns.
 
-**No signup required for secrets-only scanning.** Full PII scanning requires a free Spidercob account.
+**No signup required for the secrets-only or critical-only hooks.** They use `dlp-patterns` locally and do not send file contents over the network. The full PII + secrets hook requires a Spidercob account and uploads files to the Spidercob API.
 
 ## Setup
 
@@ -11,12 +11,12 @@ pip install pre-commit
 pre-commit install
 ```
 
-Add to `.pre-commit-config.yaml`:
+Add to `.pre-commit-config.yaml`, replacing `<revision>` with a release tag or commit SHA that contains the hook installation fix:
 
 ```yaml
 repos:
   - repo: https://github.com/SpiderCob/dlp-pre-commit
-    rev: v1.0.0
+    rev: <revision>
     hooks:
       - id: dlp-scan-secrets-only
 ```
@@ -25,7 +25,7 @@ repos:
 
 | Hook ID | What it scans | Account needed |
 |---|---|---|
-| `dlp-scan-secrets-only` | API keys, AWS credentials, tokens, passwords, DB strings, 40+ patterns | No — fully offline |
+| `dlp-scan-secrets-only` | API keys, AWS credentials, tokens, passwords, DB strings, 40+ patterns; blocks HIGH and CRITICAL findings | No — fully offline |
 | `dlp-scan-critical-only` | CRITICAL severity only — high-confidence keys and tokens | No — fully offline |
 | `dlp-scan-full` | PII (SSN, CC, email, phone) + all secrets | Yes — requires `SPIDERCOB_TOKEN` |
 
@@ -36,21 +36,21 @@ repos:
 ```yaml
 repos:
   - repo: https://github.com/SpiderCob/dlp-pre-commit
-    rev: v1.0.0
+    rev: <revision>
     hooks:
       - id: dlp-scan-secrets-only
 ```
 
 ### Full PII + secrets scan (requires token)
 
+Set `SPIDERCOB_TOKEN` in the environment where you run Git or pre-commit. Do not put your token in `.pre-commit-config.yaml`.
+
 ```yaml
 repos:
   - repo: https://github.com/SpiderCob/dlp-pre-commit
-    rev: v1.0.0
+    rev: <revision>
     hooks:
       - id: dlp-scan-full
-        env:
-          SPIDERCOB_TOKEN: sk_live_...
 ```
 
 ### Scan specific file types only
@@ -58,7 +58,7 @@ repos:
 ```yaml
 repos:
   - repo: https://github.com/SpiderCob/dlp-pre-commit
-    rev: v1.0.0
+    rev: <revision>
     hooks:
       - id: dlp-scan-secrets-only
         types: [python, javascript, yaml]
