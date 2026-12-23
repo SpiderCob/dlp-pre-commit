@@ -1,8 +1,14 @@
 import argparse
+import re
 import sys
 from pathlib import Path
 
 from dlp_patterns import scan
+
+
+PRIVATE_KEY_HEADER = re.compile(
+    r"-----BEGIN (?:(?:RSA |EC |OPENSSH |ED25519 )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----"
+)
 
 
 def main(argv=None):
@@ -25,6 +31,10 @@ def main(argv=None):
         findings = result.critical + result.high if args.fail_on == "HIGH" else result.critical
         for finding in findings:
             print(f"{str(path)!r}: {finding.severity} {finding.description} ({finding.position})")
+            found = True
+
+        for match in PRIVATE_KEY_HEADER.finditer(text):
+            print(f"{str(path)!r}: CRITICAL Private Key (char {match.start()}-{match.end()})")
             found = True
 
     return 2 if read_error else int(found)

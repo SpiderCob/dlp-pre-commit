@@ -44,3 +44,21 @@ class OfflineScanTests(unittest.TestCase):
             self.assertEqual(main(["--fail-on=HIGH", "--", "--fail-on=CRITICAL", missing]), 2)
         self.assertIn("'--fail-on=CRITICAL': could not read file", output.getvalue())
         self.assertIn(repr(missing), output.getvalue())
+
+    def test_private_keys_block_at_both_thresholds(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp, "key.txt")
+            headers = [f"{kind} PRIVATE KEY" for kind in ("RSA", "EC", "OPENSSH", "ED25519")]
+            headers.extend(("PRIVATE KEY", "PGP PRIVATE KEY BLOCK"))
+            for header in headers:
+                path.write_text(f"-----BEGIN {header}-----\nfixture-body\n", encoding="utf-8")
+                for threshold in ("HIGH", "CRITICAL"):
+                    with self.subTest(header=header, threshold=threshold), redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(main([f"--fail-on={threshold}", "--", str(path)]), 1)
+                        self.assertIn("CRITICAL Private Key", output.getvalue())
+                        self.assertNotIn("fixture-body", output.getvalue())
+
+            path.write_text("-----BEGIN PUBLIC KEY-----\n", encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(["--fail-on=HIGH", "--", str(path)]), 0)
+            self.assertEqual(output.getvalue(), "")
