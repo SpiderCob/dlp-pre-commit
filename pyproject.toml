@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spidercob-dlp-pre-commit"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = ["dlp-patterns==0.4.1"]
+
+[project.scripts]
+dlp-scan-offline = "dlp_pre_commit:main"
+
+[tool.setuptools]
+py-modules = ["dlp_pre_commit"]
