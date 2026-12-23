@@ -21,7 +21,10 @@ class OfflineScanTests(unittest.TestCase):
             high = Path(tmp, "high.txt")
             critical = Path(tmp, "critical.txt")
             high.write_text('password = "DemoPass!"', encoding="utf-8")
-            critical.write_text("-----BEGIN " + "PRIVATE KEY-----", encoding="utf-8")
+            critical.write_text(
+                "postgresql://" + "fixture:NoRealUser7!@db.example.invalid:5432/example",
+                encoding="utf-8",
+            )
 
             with redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(["--fail-on=CRITICAL", "--", str(high)]), 0)
@@ -31,9 +34,9 @@ class OfflineScanTests(unittest.TestCase):
                 self.assertEqual(main(["--fail-on=HIGH", "--", str(high), str(critical)]), 1)
                 self.assertEqual(main(["--fail-on=CRITICAL", "--", str(critical)]), 1)
             self.assertIn("HIGH Hardcoded Password", output.getvalue())
-            self.assertIn("CRITICAL Private Key", output.getvalue())
+            self.assertIn("CRITICAL Database Connection String", output.getvalue())
             self.assertNotIn("DemoPass!", output.getvalue())
-            self.assertNotIn("-----BEGIN", output.getvalue())
+            self.assertNotIn("NoRealUser7!", output.getvalue())
 
     def test_unreadable_path_is_an_error_not_an_option(self):
         with redirect_stderr(io.StringIO()) as output, TemporaryDirectory() as tmp:
